@@ -31,6 +31,11 @@
   /* Home room (docs/design/home-mockup.jpg). */
   --stone: #e0d7ce; /* header bar */
   --bone: #efe8dc; /* type on the black disc */
+
+  /* Scene colours used as site chrome (sampled from the balloon artwork). */
+  --denim: #2d3870; /* the man's jeans — type on the warm light */
+  --balloon: #c8141c; /* the balloon — accents */
+  --wall: #fff6ea; /* gallery wall: the warm light, a step brighter */
 }
 
 @theme inline {
@@ -57,6 +62,9 @@
   --font-ui: "Jost", "Futura", var(--font-geist-sans), system-ui, sans-serif;
   --color-stone: var(--stone);
   --color-bone: var(--bone);
+  --color-denim: var(--denim);
+  --color-balloon: var(--balloon);
+  --color-wall: var(--wall);
 }
 
 html {
@@ -214,6 +222,80 @@ body {
   pointer-events: none;
 }
 
+/* The same sunset light then passes over the man: it leaves the canvas and
+   sweeps across his silhouette, so it reads as one light moving through the
+   scene. Clipped to his shape. The band moves with transform (compositor
+   only) and blends normally — no blend mode on this tall layer. */
+.man-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask: url("/scene/man.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.man-sheen-band {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(105deg, transparent 22%, rgb(255 232 190 / 0.3) 50%, transparent 78%);
+  translate: -110% 0;
+  animation: man-sheen 8s ease-in-out 2.5s infinite;
+}
+
+/* The man and his canvas are the way into the originals (/art). The hotspot
+   rides on his layer; the label appears on hover/focus, and always on touch
+   screens (no hover there to discover it). */
+.scene-hotspot {
+  position: absolute;
+  cursor: pointer;
+  border-radius: 2rem;
+}
+.scene-hotspot:focus-visible {
+  outline: 2px solid #fff6ea;
+  outline-offset: 4px;
+}
+.scene-hotspot-label {
+  position: absolute;
+  left: var(--label-x);
+  top: var(--label-y);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem 0.6rem 1.1rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-size: clamp(0.6rem, 0.72vw, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--denim);
+  background: rgb(255 246 234 / 0.92);
+  box-shadow: 0 8px 24px -8px rgb(90 30 10 / 0.45);
+  opacity: 0;
+  translate: 0 0.4rem;
+  transition: opacity 0.5s var(--ease-out-expo), translate 0.6s var(--ease-out-expo);
+  pointer-events: none;
+}
+.scene-hotspot:hover .scene-hotspot-label,
+.scene-hotspot:focus-visible .scene-hotspot-label {
+  opacity: 1;
+  translate: 0 0;
+}
+/* Phones start the view with the canvas at the screen's left edge: move the
+   label in so it isn't clipped. */
+@media (max-aspect-ratio: 1/1) {
+  .scene-hotspot-label {
+    left: calc(var(--label-x) + 8%);
+  }
+}
+@media (hover: none) {
+  .scene-hotspot-label {
+    opacity: 0.95;
+    translate: 0 0;
+  }
+}
+
 /* The balloon itself breathes on the air: a slow bob and a slight sway. */
 .balloon-float {
   position: absolute;
@@ -300,6 +382,13 @@ body {
   85%, 100% { background-position: 0% 0; }
 }
 
+/* Starts while the band is still on the canvas (it sits in front of him) and crosses
+   him a little slower, since he is about twice the canvas's width. */
+@keyframes man-sheen {
+  0%, 55% { translate: -110% 0; }
+  100% { translate: 110% 0; }
+}
+
 @keyframes balloon-float {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   30% { transform: translateY(-0.55%) rotate(0.7deg); }
@@ -315,8 +404,124 @@ body {
   from { opacity: 0; transform: translateY(0.6em); }
 }
 
+/* ─── /art: the originals gallery ─────────────────────────────────────────── */
+.art-container {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
+}
+
+/* Huge, light and slightly wide — the S mark's chamfered geometry at poster size. */
+.art-title {
+  font-size: clamp(3.6rem, 14vw, 12rem);
+  letter-spacing: 0.02em;
+  margin-left: -0.04em; /* optical: the P's stem lines up with the text below */
+}
+
+/* On narrow screens the tabs scroll sideways; the row fades out at the right
+   so a cut-off tab reads as "more this way", not as a clipped word. */
+@media (max-width: 1023px) {
+  .art-filters {
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
+}
+
+/* Filter tabs: quiet until chosen; the chosen one gets a balloon-red rule. */
+.art-filter {
+  position: relative;
+  padding-block: 0.35rem;
+  opacity: 0.62;
+  transition: opacity 0.3s;
+}
+.art-filter:hover,
+.art-filter[aria-pressed="true"] {
+  opacity: 1;
+}
+.art-filter::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.1rem;
+  height: 2px;
+  background: var(--balloon);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.45s var(--ease-out-expo);
+}
+.art-filter[aria-pressed="true"]::after {
+  scale: 1 1;
+}
+
+/* The wall each canvas hangs on: warm, lit from above like a gallery spot. */
+.art-wall {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgb(255 255 255 / 0.75), transparent 60%),
+    linear-gradient(var(--wall), #fbe6cc);
+}
+
+/* The canvas: sized to its real proportions (--cw/--ch from canvasScale), with
+   a stretcher edge on the right and a soft warm shadow on the wall. */
+.art-canvas {
+  position: relative;
+  width: var(--cw);
+  height: var(--ch);
+  box-shadow:
+    1px 0 0 rgb(0 0 0 / 0.08),
+    3px 2px 0 -1px rgb(120 70 30 / 0.28),
+    0 22px 28px -14px rgb(110 50 15 / 0.38),
+    10px 26px 50px -10px rgb(110 50 15 / 0.22);
+  transition:
+    translate 0.7s var(--ease-out-expo),
+    box-shadow 0.7s var(--ease-out-expo);
+}
+.art-canvas img {
+  display: block;
+}
+/* On hover it lifts off the wall a little and the scene's sunset light passes
+   across it — the same sweep as the canvas in the man's hands. */
+.art-card:hover .art-canvas {
+  translate: 0 -5px;
+  box-shadow:
+    1px 0 0 rgb(0 0 0 / 0.08),
+    3px 2px 0 -1px rgb(120 70 30 / 0.28),
+    0 30px 34px -16px rgb(110 50 15 / 0.42),
+    14px 34px 60px -10px rgb(110 50 15 / 0.24);
+}
+.art-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.art-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 25%, rgb(255 238 205 / 0.35) 50%, transparent 75%);
+  translate: -110% 0;
+}
+.art-card:hover .art-sheen::before {
+  translate: 110% 0;
+  transition: translate 1.3s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .scene-stage, .balloon-float, .sun-glow, .man-figure, .canvas-rock, .canvas-sheen, .menu-in > * {
+  .art-canvas,
+  .art-card:hover .art-sheen::before {
+    transition: none;
+  }
+  .art-card:hover .art-sheen::before {
+    translate: -110% 0;
+  }
+
+  .scene-stage, .balloon-float, .sun-glow, .man-figure, .canvas-rock, .canvas-sheen, .man-sheen-band, .menu-in > * {
     animation: none;
   }
 }

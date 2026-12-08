@@ -1,6 +1,8 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { SCENE_IMAGES } from "@/lib/scene/assets";
+import { ART_ROUTE } from "@/lib/site/nav";
+import { WarmLink } from "@/components/transition/WarmLink";
 import { SceneCamera } from "./SceneCamera";
 import { SceneScroll } from "./SceneScroll";
 
@@ -11,6 +13,18 @@ type Box = { left: number; top: number; width: number; height: number };
 const BALLOON: Box = { left: 61.423, top: 17.003, width: 15.61, height: 34.857 };
 const MAN: Box = { left: 14.234, top: 9.989, width: 21.352, height: 88.098 };
 const CANVAS: Box = { left: 11.782, top: 31.243, width: 11.423, height: 29.862 };
+/** The clickable area: the man and his canvas together (the union of MAN and CANVAS). */
+const HOTSPOT: Box = {
+  left: CANVAS.left,
+  top: MAN.top,
+  width: MAN.left + MAN.width - CANVAS.left,
+  height: MAN.height,
+};
+/** Where the "View the originals" label sits: just under the canvas's lower-left corner, in % of HOTSPOT. */
+const LABEL_AT = {
+  x: 0,
+  y: ((CANVAS.top + CANVAS.height - HOTSPOT.top) / HOTSPOT.height) * 100 + 2,
+};
 
 /** Position a box absolutely, in % of its parent's box. */
 function place(box: Box, parent: Box = { left: 0, top: 0, width: 100, height: 100 }): CSSProperties {
@@ -32,7 +46,8 @@ function place(box: Box, parent: Box = { left: 0, top: 0, width: 100, height: 10
  *          more at the bottom (near) than at the horizon (far)
  *  balloon a little nearer than the sky; bobs and sways on the air
  *  man     stands on the plaza, so he moves with the ground at his feet;
- *          he breathes and shifts his weight, and the canvas rocks in his grip
+ *          he breathes and shifts his weight, and the canvas rocks in his grip;
+ *          he and the canvas are a link to the originals (/art)
  *
  * SceneCamera drifts the camera (and follows the mouse); globals.css turns the
  * camera position into each plane's offset. This is 2.5D — flat painted planes
@@ -74,11 +89,25 @@ export function BalloonScene() {
             <div className="man-shadow" />
             <div className="man-figure">
               <Image src={SCENE_IMAGES.man} unoptimized alt="" fill preload sizes="25vw" className="object-contain" />
+              <div className="man-sheen">
+                <div className="man-sheen-band" />
+              </div>
               <div className="canvas-rock" style={place(CANVAS, MAN)}>
                 <Image src={SCENE_IMAGES.canvas} unoptimized alt="" fill sizes="15vw" className="object-contain" />
                 <div className="canvas-sheen" />
               </div>
             </div>
+            {/* The man and his canvas lead to the originals: the warm light rises, /art opens under it. */}
+            <WarmLink
+              href={ART_ROUTE}
+              className="scene-hotspot"
+              style={{ ...place(HOTSPOT, MAN), "--label-x": `${LABEL_AT.x}%`, "--label-y": `${LABEL_AT.y}%` } as CSSProperties}
+              aria-label="View the original paintings"
+            >
+              <span className="scene-hotspot-label" aria-hidden="true">
+                View the originals <span>→</span>
+              </span>
+            </WarmLink>
           </div>
         </div>
       </div>

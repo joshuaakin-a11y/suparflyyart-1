@@ -36,6 +36,20 @@ export interface ProductVariant {
   options: Record<string, string>;
 }
 
+/** Details of an original artwork (a painted canvas, say). */
+export interface ArtworkDetails {
+  year: number;
+  /** e.g. "Acrylic on canvas". */
+  medium: string;
+  /** Real size of the work, in centimetres. The gallery shows canvases at relative scale. */
+  widthCm: number;
+  heightCm: number;
+  /** The series the work belongs to, if any. */
+  series?: string;
+  /** Originals are one of a kind: once sold, they stay listed as sold. */
+  sold: boolean;
+}
+
 export interface Product {
   id: string;
   handle: string;
@@ -48,4 +62,8 @@ export interface Product {
   variants: ProductVariant[];
   materials: string[];
   featured: boolean;
+  /** Present for original artworks. */
+  artwork?: ArtworkDetails;
+  /** True while the listing uses stand-in images and details (remove when real work is added). */
+  placeholder?: boolean;
 }

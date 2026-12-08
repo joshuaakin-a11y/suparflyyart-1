@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { HOME_ROUTE, NAV_ALL } from "@/lib/site/nav";
 
-/** Only the six known sections exist; anything else is a 404. */
+/** Only the known, not-yet-built sections get a placeholder; anything else is a 404. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return NAV_ALL.map((item) => ({ section: item.slug }));
+  return NAV_ALL.filter((item) => !item.built).map((item) => ({ section: item.slug }));
 }
 
 type Props = { params: Promise<{ section: string }> };
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function SectionPage({ params }: Props) {
   const { section } = await params;
-  const item = NAV_ALL.find((n) => n.slug === section);
+  const item = NAV_ALL.find((n) => n.slug === section && !n.built);
   if (!item) notFound();
 
   return (
