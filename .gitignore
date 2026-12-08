@@ -42,3 +42,4 @@ next-env.d.ts
 
 # change logs shared during development
 *.diff
+CLAUDE.md
