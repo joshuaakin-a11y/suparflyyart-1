@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   HOME_ROUTE,
   NAV_ALL,
@@ -10,10 +10,45 @@ import {
   type NavItem,
 } from "@/lib/site/nav";
 import { useUIStore } from "@/store/ui";
-import { BagIcon, SearchIcon, SparkleIcon } from "./icons";
+import { BagIcon, SMarkIcon, SearchIcon } from "./icons";
 
 /** Height of the bar, shared with layouts that sit beneath it. */
 export const HEADER_HEIGHT = "3.75rem";
+
+/** Ignore scroll jitter smaller than this, px. */
+const SCROLL_SLOP = 6;
+/** The bar always shows within this distance of the top, px. */
+const ALWAYS_SHOWN_ABOVE = 80;
+
+/**
+ * Hides the bar while the visitor scrolls down (more room for the work) and
+ * brings it back as soon as they scroll up. Works with Lenis, which scrolls
+ * the window natively.
+ */
+function useHideOnScroll(locked: boolean): boolean {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (y < ALWAYS_SHOWN_ABOVE) setHidden(false);
+        else if (y > last + SCROLL_SLOP) setHidden(true);
+        else if (y < last - SCROLL_SLOP) setHidden(false);
+        else return; // too small to count: keep `last` so slow scrolls still add up
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return hidden && !locked;
+}
 
 function NavLink({ item }: { item: NavItem }) {
   return (
@@ -27,17 +62,18 @@ function NavLink({ item }: { item: NavItem }) {
 }
 
 /**
- * The site bar from the mockup: sparkle mark · three links · SUPARFLYY · three
+ * The site bar from the mockup: S mark · three links · SUPARFLYY · three
  * links · search and bag. Quiet warm-stone background, hairline underneath.
  *
- * Below the `lg` breakpoint the links fold into a menu opened by the sparkle,
- * leaving just the sparkle, the wordmark and the bag.
+ * Below the `lg` breakpoint the links fold into a menu opened by the S mark,
+ * leaving just the S mark, the wordmark and the bag.
  */
 export function SiteHeader() {
   const { menuOpen, setMenuOpen, setCartOpen } = useUIStore();
   const menuId = useId();
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const cartCount: number = 0; // Wired to the cart store in the cart phase.
+  const hidden = useHideOnScroll(menuOpen);
 
   // Escape closes the menu; focus moves into it when it opens.
   useEffect(() => {
@@ -52,11 +88,12 @@ export function SiteHeader() {
   return (
     <>
       <header
-        className="fixed inset-x-0 top-0 z-40 border-b border-ink/10 bg-stone/95 backdrop-blur-sm"
+        className="site-header fixed inset-x-0 top-0 z-40 border-b border-ink/10 bg-stone/95 backdrop-blur-sm"
+        data-hidden={hidden || undefined}
         style={{ height: HEADER_HEIGHT }}
       >
         {/*
-        Three columns: [sparkle … left links] | wordmark | [right links … icons].
+        Three columns: [S mark … left links] | wordmark | [right links … icons].
         The outer columns are equal (1fr each), so the wordmark is exactly centred;
         each link group hugs the wordmark at the same distance, as in the mockup.
       */}
@@ -64,13 +101,13 @@ export function SiteHeader() {
           <div className="flex items-center">
             <button
               type="button"
-              className="-m-2 p-2 text-ink transition-transform duration-500 hover:rotate-45 lg:pointer-events-none lg:hover:rotate-0"
+              className="-m-2 p-2 text-ink transition-opacity duration-300 hover:opacity-60 lg:pointer-events-none"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls={menuId}
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              <SparkleIcon className="h-[1.375rem] w-[1.375rem]" />
+              <SMarkIcon className="h-[1.5rem] w-auto" />
             </button>
             <nav
               aria-label="Primary"

@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import { S_GLYPH } from "@/lib/brand/sGlyph";
 
 /** Thin-line icons drawn to match the header's hairline weight. Decorative: callers label the control. */
 
@@ -7,6 +8,15 @@ export function SparkleIcon(props: SVGProps<SVGSVGElement>) {
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" {...props}>
       {/* A four-point star with long, slightly concave arms. */}
       <path d="M12 0 C12.7 7.6 16.4 11.3 24 12 C16.4 12.7 12.7 16.4 12 24 C11.3 16.4 7.6 12.7 0 12 C7.6 11.3 11.3 7.6 12 0 Z" />
+    </svg>
+  );
+}
+
+/** The SUPARFLYY S mark (traced master artwork), as an icon. */
+export function SMarkIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox={`0 0 ${S_GLYPH.width} ${S_GLYPH.height}`} aria-hidden="true" fill="currentColor" {...props}>
+      <path d={S_GLYPH.path} />
     </svg>
   );
 }

@@ -242,6 +242,39 @@ body {
   animation: man-sheen 8s ease-in-out 2.5s infinite;
 }
 
+/* The balloon catches the same passing light, on its own beat (it's further
+   off, so the sweep reaches it between passes over the man). Clipped to the
+   balloon's shape; transform-only band, no blend mode. */
+.balloon-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask: url("/scene/balloon.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+.balloon-sheen-band {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 22%, rgb(255 236 205 / 0.42) 50%, transparent 78%);
+  translate: -110% 0;
+  animation: balloon-sheen 8s ease-in-out 2.5s infinite;
+}
+@keyframes balloon-sheen {
+  0%, 8% { translate: -110% 0; }
+  40%, 100% { translate: 110% 0; }
+}
+
+/* The balloon's link covers the envelope and basket; its label hangs under the basket. */
+.balloon-hotspot {
+  inset: 0;
+  --label-x: 50%;
+  --label-y: 100%;
+}
+.balloon-hotspot .scene-hotspot-label {
+  margin-top: 0.8rem;
+  transform: translateX(-50%);
+}
+
 /* The man and his canvas are the way into the originals (/art). The hotspot
    rides on his layer; the label appears on hover/focus, and always on touch
    screens (no hover there to discover it). */
@@ -285,7 +318,7 @@ body {
 /* Phones start the view with the canvas at the screen's left edge: move the
    label in so it isn't clipped. */
 @media (max-aspect-ratio: 1/1) {
-  .scene-hotspot-label {
+  .scene-hotspot:not(.balloon-hotspot) .scene-hotspot-label {
     left: calc(var(--label-x) + 8%);
   }
 }
@@ -404,6 +437,15 @@ body {
   from { opacity: 0; transform: translateY(0.6em); }
 }
 
+/* ─── Site header: slides away while scrolling down, back on scrolling up.
+   A keyboard user tabbing into it always brings it back (focus-within). */
+.site-header {
+  transition: translate 0.45s var(--ease-out-expo);
+}
+.site-header[data-hidden]:not(:focus-within) {
+  translate: 0 -100%;
+}
+
 /* ─── /art: the originals gallery ─────────────────────────────────────────── */
 .art-container {
   width: 100%;
@@ -481,12 +523,27 @@ body {
     translate 0.7s var(--ease-out-expo),
     box-shadow 0.7s var(--ease-out-expo);
 }
+.art-surface {
+  position: absolute;
+  inset: 0;
+}
 .art-canvas img {
   display: block;
 }
+
+/* Prints hang framed: a thin dark frame and a white mat around the image. */
+.art-print .art-surface {
+  border: 4px solid #2a2320;
+  background: #fdfaf4;
+  padding: 9%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.05), inset 0 2px 6px rgb(0 0 0 / 0.08);
+}
+.art-print .art-surface img {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
 /* On hover it lifts off the wall a little and the scene's sunset light passes
    across it — the same sweep as the canvas in the man's hands. */
-.art-card:hover .art-canvas {
+.art-card:not([data-sold]):hover .art-canvas {
   translate: 0 -5px;
   box-shadow:
     1px 0 0 rgb(0 0 0 / 0.08),
@@ -507,21 +564,115 @@ body {
   background: linear-gradient(105deg, transparent 25%, rgb(255 238 205 / 0.35) 50%, transparent 75%);
   translate: -110% 0;
 }
-.art-card:hover .art-sheen::before {
+.art-card:not([data-sold]):hover .art-sheen::before {
   translate: 110% 0;
   transition: translate 1.3s cubic-bezier(0.45, 0, 0.25, 1);
 }
 
+/* Sold: a grey veil over the wall and the work drained of colour — it stays
+   in the record but reads as no longer active. No hover response. */
+.art-card[data-sold] .art-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(120 114 110 / 0.36);
+  pointer-events: none;
+}
+.art-card[data-sold] .art-surface img {
+  filter: grayscale(1) contrast(0.92);
+}
+
+/* Small status tag at the tile's top-left: Print · Open for bids · Sold. */
+.art-tag {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1;
+  padding: 0.42rem 0.75rem 0.38rem;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--denim);
+  background: rgb(255 246 234 / 0.92);
+}
+.art-tag[data-tone="bid"] {
+  color: #fff6ea;
+  background: var(--balloon);
+}
+.art-tag[data-tone="sold"] {
+  color: #fff6ea;
+  background: #6f6a66;
+}
+
+/* The Bid tab carries a small balloon-red dot: something live is happening there. */
+.art-filter[data-tone="bid"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 0.55rem;
+  border-radius: 50%;
+  background: var(--balloon);
+  vertical-align: 0.12em;
+}
+
+.art-bid-button {
+  padding: 0.75rem 1.15rem;
+  border: 1px solid var(--balloon);
+  color: var(--balloon);
+  transition: background-color 0.3s, color 0.3s;
+}
+.art-bid-button:hover {
+  background: var(--balloon);
+  color: #fff6ea;
+}
+
+.art-input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgb(45 56 112 / 0.25);
+  background: var(--wall);
+  color: var(--denim);
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+.art-input:focus {
+  outline: none;
+  border-color: var(--denim);
+}
+
+.art-cta {
+  display: inline-flex;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem 1.4rem;
+  background: var(--denim);
+  color: #fff6ea;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  transition: background-color 0.3s;
+}
+.art-cta:hover {
+  background: var(--balloon);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .site-header,
   .art-canvas,
   .art-card:hover .art-sheen::before {
     transition: none;
   }
-  .art-card:hover .art-sheen::before {
+  .art-card:not([data-sold]):hover .art-sheen::before {
     translate: -110% 0;
   }
 
-  .scene-stage, .balloon-float, .sun-glow, .man-figure, .canvas-rock, .canvas-sheen, .man-sheen-band, .menu-in > * {
+  .scene-stage, .balloon-float, .sun-glow, .man-figure, .canvas-rock, .canvas-sheen, .man-sheen-band, .balloon-sheen-band, .menu-in > * {
     animation: none;
   }
 }

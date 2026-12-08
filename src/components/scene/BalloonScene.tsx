@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { SCENE_IMAGES } from "@/lib/scene/assets";
-import { ART_ROUTE } from "@/lib/site/nav";
+import { ART_ROUTE, STORY_ROUTE } from "@/lib/site/nav";
 import { WarmLink } from "@/components/transition/WarmLink";
 import { SceneCamera } from "./SceneCamera";
 import { SceneScroll } from "./SceneScroll";
@@ -44,7 +44,9 @@ function place(box: Box, parent: Box = { left: 0, top: 0, width: 100, height: 10
  *  far     sky, sun and skyline (sky.webp above the horizon) — barely moves
  *  ground  the plaza (sky.webp below the horizon) — shears in perspective,
  *          more at the bottom (near) than at the horizon (far)
- *  balloon a little nearer than the sky; bobs and sways on the air
+ *  balloon a little nearer than the sky; bobs and sways on the air, catches
+ *          the same passing light, and links to /story (events, portfolio,
+ *          collaborations)
  *  man     stands on the plaza, so he moves with the ground at his feet;
  *          he breathes and shifts his weight, and the canvas rocks in his grip;
  *          he and the canvas are a link to the originals (/art)
@@ -82,6 +84,15 @@ export function BalloonScene() {
           <div className="scene-balloon" style={place(BALLOON)} aria-hidden="true">
             <div className="balloon-float">
               <Image src={SCENE_IMAGES.balloon} unoptimized alt="" fill sizes="20vw" className="object-contain" />
+              <div className="balloon-sheen">
+                <div className="balloon-sheen-band" />
+              </div>
+              {/* The balloon leads to what's next: events, portfolio and collaborations. */}
+              <WarmLink href={STORY_ROUTE} className="scene-hotspot balloon-hotspot" aria-label="Upcoming events, portfolio and collaborations">
+                <span className="scene-hotspot-label" aria-hidden="true">
+                  Events &amp; collabs <span>→</span>
+                </span>
+              </WarmLink>
             </div>
           </div>
 

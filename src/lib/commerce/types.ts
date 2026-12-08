@@ -36,8 +36,23 @@ export interface ProductVariant {
   options: Record<string, string>;
 }
 
-/** Details of an original artwork (a painted canvas, say). */
+/** An artwork open for bids instead of a fixed price. */
+export interface Auction {
+  /** Opening bid, same currency as the product price. */
+  startingBid: number;
+  /** Highest bid so far; absent until someone bids. */
+  currentBid?: number;
+  bids: number;
+  /** Each new bid must beat the current one by at least this much. */
+  minIncrement: number;
+  /** ISO date-time when bidding closes. */
+  endsAt: string;
+}
+
+/** Details of an artwork: an original painted canvas or a print of one. */
 export interface ArtworkDetails {
+  /** "original": the one-of-a-kind canvas. "print": an edition reproduced from it. */
+  kind: "original" | "print";
   year: number;
   /** e.g. "Acrylic on canvas". */
   medium: string;
@@ -46,8 +61,12 @@ export interface ArtworkDetails {
   heightCm: number;
   /** The series the work belongs to, if any. */
   series?: string;
-  /** Originals are one of a kind: once sold, they stay listed as sold. */
+  /** Once sold (or, for a print, the edition sold out), it stays listed as sold. */
   sold: boolean;
+  /** Prints only: edition size and how many are left. */
+  edition?: { size: number; remaining: number };
+  /** Present when the work is sold by bidding rather than at a fixed price. */
+  auction?: Auction;
 }
 
 export interface Product {

@@ -18,7 +18,7 @@ export const NAV_LEFT: NavItem[] = [
 ];
 
 export const NAV_RIGHT: NavItem[] = [
-  { slug: "story", label: "Story", blurb: "Where SUPARFLYY comes from, and where it is going." },
+  { slug: "story", label: "Story", blurb: "Where SUPARFLYY comes from, and where it is going.", built: true },
   { slug: "journal", label: "Journal", blurb: "Notes, process and releases." },
   { slug: "contact", label: "Contact", blurb: "Commissions, stockists and press." },
 ];
@@ -27,6 +27,9 @@ export const NAV_ALL: NavItem[] = [...NAV_LEFT, ...NAV_RIGHT];
 
 /** The originals gallery — where the man and his canvas lead. */
 export const ART_ROUTE = "/art";
+
+/** Upcoming events, portfolio and collaborations — where the balloon leads. */
+export const STORY_ROUTE = "/story";
 
 /** The home page (the room). The intro rain lives at "/". */
 export const HOME_ROUTE = "/home";
