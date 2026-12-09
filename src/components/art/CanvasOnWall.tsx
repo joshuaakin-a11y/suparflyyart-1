@@ -30,7 +30,7 @@ export function CanvasOnWall({ image, scale, kind, eager }: CanvasOnWallProps) {
             alt={image.alt}
             width={image.width}
             height={image.height}
-            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
+            sizes="(min-width: 1024px) 30vw, 48vw"
             loading={eager ? "eager" : "lazy"}
             className="h-full w-full object-cover"
           />

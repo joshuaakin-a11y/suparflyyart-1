@@ -6,7 +6,7 @@ import { SectionNav } from "@/components/story/SectionNav";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { LightLift } from "@/components/transition/LightLift";
 import { WarmLink } from "@/components/transition/WarmLink";
-import { ARTWORKS } from "@/data/products/artworks";
+import { getArtworks } from "@/lib/commerce/catalog";
 import { COLLAB_NOTE, COLLAB_OFFERS } from "@/data/story/collaborations";
 import { PAST_EVENTS, UPCOMING_EVENTS } from "@/data/story/events";
 import { ART_ROUTE, HOME_ROUTE } from "@/lib/site/nav";
@@ -25,7 +25,11 @@ const sectionLabel = "font-ui text-[0.7rem] font-medium uppercase tracking-[0.32
  * catalogue look as /art: warm light, denim type, balloon-red accents,
  * Chakra Petch for titles, names and dates, Jost for the rest.
  */
-export default function StoryPage() {
+/** Re-read the catalogue from Shopify at most every 5 minutes (sooner on demand via the products tag). */
+export const revalidate = 300;
+
+export default async function StoryPage() {
+  const { works } = await getArtworks();
   return (
     <>
       <SiteHeader />
@@ -54,7 +58,7 @@ export default function StoryPage() {
           <h2 id="portfolio-title" className={`${sectionLabel} mb-10`}>
             Portfolio
           </h2>
-          <Portfolio works={ARTWORKS} />
+          <Portfolio works={works} />
         </section>
 
         <section

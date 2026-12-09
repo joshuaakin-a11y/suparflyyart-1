@@ -250,6 +250,7 @@ function toProduct(e: ArtworkEntry): Product {
       medium: e.medium,
       widthCm: e.widthCm,
       heightCm: e.heightCm,
+      sizeKnown: true,
       series: e.series,
       sold,
       edition: e.edition,
@@ -259,5 +260,5 @@ function toProduct(e: ArtworkEntry): Product {
   };
 }
 
-/** Every artwork, in display order. */
+/** Every placeholder artwork, in display order. Pages read artworks through getArtworks() (src/lib/commerce/catalog.ts), which uses these only until Shopify is connected. */
 export const ARTWORKS: Product[] = ENTRIES.map(toProduct);

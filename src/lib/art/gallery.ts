@@ -1,4 +1,4 @@
-import type { Auction, Money, Product } from "@/lib/commerce/types";
+import type { ArtworkDetails, Auction, Money, Product } from "@/lib/commerce/types";
 
 export interface GalleryFilter {
   id: string;
@@ -40,15 +40,22 @@ export function timeLeft(endsAt: string, now: number): string | null {
   return mm > 0 ? `${mm}m left` : "Closing now";
 }
 
-/** "Ends 20 Dec, 8:00 PM" in the studio's time zone (Edmonton). */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * "Ends 20 Dec, 8:00 PM" — the closing time exactly as written in the data
+ * (ISO with the studio's own offset, e.g. 2026-12-20T20:00:00-07:00). It reads
+ * the written wall-clock time instead of converting through a time zone, so
+ * the server and every browser print identical text (time-zone data differs
+ * between Node and browsers, which caused a hydration mismatch).
+ */
 export function formatEnds(endsAt: string): string {
-  return `Ends ${new Intl.DateTimeFormat("en-CA", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "America/Edmonton",
-  }).format(new Date(endsAt))}`;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(endsAt);
+  if (!m) return "Ends soon";
+  const [, , month, day, hh, mm] = m;
+  const h = Number(hh);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `Ends ${Number(day)} ${MONTHS[Number(month) - 1]}, ${h12}:${mm} ${h < 12 ? "AM" : "PM"}`;
 }
 
 export function formatPrice({ amount, currencyCode }: Money): string {
@@ -56,7 +63,8 @@ export function formatPrice({ amount, currencyCode }: Money): string {
 }
 
 export function formatAmount(amount: number, currencyCode = "CAD"): string {
-  const n = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 0 }).format(amount);
+  // Thousands separators by hand: identical on server and browser, whatever their locale data.
+  const n = String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `$${n} ${currencyCode}`;
 }
 
@@ -64,9 +72,17 @@ export function formatSize(widthCm: number, heightCm: number): string {
   return `${widthCm} × ${heightCm} cm`;
 }
 
+/** "Acrylic on canvas · 90 × 120 cm" — whichever of medium and size the store has filled in, or null. */
+export function mediumAndSize(art: ArtworkDetails): string | null {
+  const parts = [art.medium, art.sizeKnown ? formatSize(art.widthCm, art.heightCm) : undefined].filter(Boolean);
+  return parts.length ? parts.join(" · ") : null;
+}
+
 /** The largest side across the collection, which the gallery scales every canvas against. */
 export function largestSideCm(works: Product[]): number {
-  return Math.max(...works.map((w) => (w.artwork ? Math.max(w.artwork.widthCm, w.artwork.heightCm) : 0)), 1);
+  // Works without a known size are hung at a stand-in size, so only real sizes set the scale.
+  const sides = works.map((w) => (w.artwork?.sizeKnown ? Math.max(w.artwork.widthCm, w.artwork.heightCm) : 0));
+  return Math.max(...sides, 80);
 }
 
 /**

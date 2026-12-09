@@ -5,12 +5,13 @@ import type { Product } from "@/lib/commerce/types";
 import { GALLERY_FILTERS, largestSideCm } from "@/lib/art/gallery";
 import { ArtworkCard } from "./ArtworkCard";
 import { BidPanel } from "./BidPanel";
+import { FilterMenu } from "./FilterMenu";
 
 /** Cards in the first row load eagerly (they're above the fold on desktop). */
 const EAGER = 3;
 
 /**
- * The filter row (All · Original Artworks · Art Prints · Available · Sold ·
+ * Two columns on phones, three from desktop. The filter row (All · Original Artworks · Art Prints · Available · Sold ·
  * Bid, with the count at the right) and the gallery grid beneath it.
  * Filtering is instant; the works that remain rise into place with a short
  * stagger (script-driven, so a stylesheet reload can't replay it). "Place a
@@ -50,11 +51,15 @@ export function ArtworksGallery({ works }: { works: Product[] }) {
   return (
     <>
       <div className="border-y border-denim/20">
-        <div className="art-container flex items-center gap-8 py-6">
+        <div className="art-container flex items-center gap-6 py-5 md:gap-8 md:py-6">
+          {/* Phones: "All" + a dropdown of the rest. Tablets and up: the full row. */}
+          <div className="min-w-0 flex-1 md:hidden">
+            <FilterMenu filters={GALLERY_FILTERS} active={active} onChange={setActive} />
+          </div>
           <div
             role="group"
             aria-label="Filter artworks"
-            className="art-filters -mx-1 flex min-w-0 flex-1 gap-x-7 overflow-x-auto px-1 pr-8 [scrollbar-width:none]"
+            className="art-filters -mx-1 hidden min-w-0 flex-1 gap-x-7 overflow-x-auto px-1 pr-8 [scrollbar-width:none] md:flex"
           >
             {GALLERY_FILTERS.map((f) => (
               <button
@@ -69,21 +74,21 @@ export function ArtworksGallery({ works }: { works: Product[] }) {
               </button>
             ))}
           </div>
-          <p className="shrink-0 font-ui text-[0.8rem] uppercase tracking-[0.18em] text-denim/70" aria-live="polite">
+          <p className="shrink-0 font-ui text-[0.75rem] uppercase tracking-[0.18em] text-denim/70 md:text-[0.8rem]" aria-live="polite">
             {shown.length} {shown.length === 1 ? "work" : "works"}
           </p>
         </div>
       </div>
 
-      <div className="art-container py-16 lg:py-20">
+      <div className="art-container py-10 md:py-16 lg:py-20">
         <h2 className="sr-only">Works</h2>
         {active === "bid" && shown.length > 0 && (
-          <p className="mb-12 max-w-xl font-ui text-[0.95rem] leading-relaxed text-denim/80">
+          <p className="mb-8 max-w-xl font-ui text-[0.85rem] md:mb-12 md:text-[0.95rem] leading-relaxed text-denim/80">
             These works go to the highest bid when the clock runs out. Bids are confirmed by the studio.
           </p>
         )}
         {shown.length ? (
-          <div ref={gridRef} className="grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-20">
+          <div ref={gridRef} className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 sm:gap-y-14 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-20">
             {shown.map((w, i) => (
               <ArtworkCard key={w.id} work={w} largestCm={largestCm} eager={i < EAGER} onBid={setBidding} />
             ))}

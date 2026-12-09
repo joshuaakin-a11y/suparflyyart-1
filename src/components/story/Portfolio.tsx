@@ -77,7 +77,7 @@ export function Portfolio({ works }: { works: Product[] }) {
                       scale={canvasScale(art.widthCm, art.heightCm, largestCm)}
                     />
                     <p className="mt-3 font-display text-[1.05rem]">{w.name}</p>
-                    <p className="font-ui text-[0.8rem] text-denim/65">{art.year}</p>
+                    {art.year && <p className="font-ui text-[0.8rem] text-denim/65">{art.year}</p>}
                   </WarmLink>
                 </li>
               );

@@ -3,7 +3,7 @@ import { ArtworksGallery } from "@/components/art/ArtworksGallery";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { LightLift } from "@/components/transition/LightLift";
 import { WarmLink } from "@/components/transition/WarmLink";
-import { ARTWORKS } from "@/data/products/artworks";
+import { getArtworks } from "@/lib/commerce/catalog";
 import { HOME_ROUTE } from "@/lib/site/nav";
 
 export const metadata: Metadata = {
@@ -20,7 +20,11 @@ export const metadata: Metadata = {
  * Themed from the scene — cream light, denim-navy type, balloon-red accents,
  * Chakra Petch (the S mark's geometry) for the title and names, Jost for the rest.
  */
-export default function ArtPage() {
+/** Re-read the catalogue from Shopify at most every 5 minutes (sooner on demand via the products tag). */
+export const revalidate = 300;
+
+export default async function ArtPage() {
+  const { works } = await getArtworks();
   return (
     <>
       <SiteHeader />
@@ -32,7 +36,7 @@ export default function ArtPage() {
           <h1 className="art-title mt-6 font-display font-light uppercase leading-[0.9] text-denim">Paintings</h1>
         </header>
 
-        <ArtworksGallery works={ARTWORKS} />
+        <ArtworksGallery works={works} />
 
         <footer className="art-container flex flex-wrap items-center justify-between gap-6 border-t border-denim/20 py-10 font-ui text-[0.75rem] uppercase tracking-[0.24em]">
           <WarmLink href={HOME_ROUTE} className="text-denim underline-offset-8 hover:underline">

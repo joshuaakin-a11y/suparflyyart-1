@@ -53,18 +53,24 @@ export interface Auction {
 export interface ArtworkDetails {
   /** "original": the one-of-a-kind canvas. "print": an edition reproduced from it. */
   kind: "original" | "print";
-  year: number;
-  /** e.g. "Acrylic on canvas". */
-  medium: string;
+  /** Year made; absent if the store hasn't filled it in. */
+  year?: number;
+  /** e.g. "Acrylic on canvas"; absent if the store hasn't filled it in. */
+  medium?: string;
   /** Real size of the work, in centimetres. The gallery shows canvases at relative scale. */
   widthCm: number;
   heightCm: number;
+  /**
+   * False when the store gave no size: widthCm/heightCm then only carry the
+   * photo's proportions (for hanging it on the wall) and no size is printed.
+   */
+  sizeKnown: boolean;
   /** The series the work belongs to, if any. */
   series?: string;
   /** Once sold (or, for a print, the edition sold out), it stays listed as sold. */
   sold: boolean;
-  /** Prints only: edition size and how many are left. */
-  edition?: { size: number; remaining: number };
+  /** Prints only: edition size and, when the store shares stock, how many are left. */
+  edition?: { size: number; remaining?: number };
   /** Present when the work is sold by bidding rather than at a fixed price. */
   auction?: Auction;
 }

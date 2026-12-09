@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Product } from "@/lib/commerce/types";
-import { formatAmount, formatSize, nextMinimumBid } from "@/lib/art/gallery";
+import { formatAmount, mediumAndSize, nextMinimumBid } from "@/lib/art/gallery";
 import { mailto } from "@/lib/site/contact";
 
 const SLIDE_MS = 520;
@@ -74,6 +74,7 @@ export function BidPanel({ work, onClose }: BidPanelProps) {
   if (!shown || !art || !auction) return null;
 
   const minimum = nextMinimumBid(auction);
+  const details = mediumAndSize(art);
   const image = shown.images[0];
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -84,7 +85,7 @@ export function BidPanel({ work, onClose }: BidPanelProps) {
     const email = String(data.get("email") ?? "").trim();
     const subject = `Bid: ${shown.name} — ${formatAmount(amount)}`;
     const body = [
-      `I'd like to bid ${formatAmount(amount)} on "${shown.name}" (${art.medium}, ${formatSize(art.widthCm, art.heightCm)}).`,
+      `I'd like to bid ${formatAmount(amount)} on "${shown.name}"${details ? ` (${details})` : ""}.`,
       "",
       `Name: ${name}`,
       `Email: ${email}`,
@@ -123,9 +124,7 @@ export function BidPanel({ work, onClose }: BidPanelProps) {
           <h2 id={titleId} className="font-display text-[1.8rem] font-normal leading-tight">
             {shown.name}
           </h2>
-          <p className="mt-2 font-ui text-[0.9rem] text-denim/75">
-            {art.medium} <span aria-hidden="true">·</span> {formatSize(art.widthCm, art.heightCm)}
-          </p>
+          {details && <p className="mt-2 font-ui text-[0.9rem] text-denim/75">{details}</p>}
 
           <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-denim/20 py-5 font-ui">
             <div>

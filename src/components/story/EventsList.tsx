@@ -1,15 +1,15 @@
 import type { StudioEvent } from "@/data/story/events";
 
-const TZ = "America/Edmonton";
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
+/**
+ * Reads a plain YYYY-MM-DD date exactly as written — no Date object, no time
+ * zone, no locale — so the server and every browser render the same text
+ * (anything else risks a hydration mismatch).
+ */
 function parts(iso: string) {
-  // Dates are plain YYYY-MM-DD; read them at noon so no time zone shifts the day.
-  const d = new Date(`${iso}T12:00:00`);
-  return {
-    day: d.getDate(),
-    month: new Intl.DateTimeFormat("en-CA", { month: "short", timeZone: TZ }).format(d).replace(".", "").toUpperCase(),
-    year: d.getFullYear(),
-  };
+  const [y, m, d] = iso.split("-").map(Number);
+  return { day: d, month: MONTHS[m - 1], year: y };
 }
 
 /** "FEB 2027" under the day, or for a run "12 – 28" over "FEB 2027" (months shown when they differ). */
