@@ -8,7 +8,7 @@
  */
 :root {
   --paper: #ffffff;
-  --sunset: #ffeacc; /* the warm light the intro, the quote and every fade between pages share */
+  --sunset: #ffffff; /* white bg */
   --ink: #0a0a0a;
   --ink-muted: #6b6b6b;
   --hairline: rgb(10 10 10 / 0.12);
